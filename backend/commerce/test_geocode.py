@@ -2,7 +2,7 @@ from unittest import mock
 
 from django.test import SimpleTestCase, TestCase
 
-from commerce.delivery import _LEGACY_GEOCODING, _address_attempts, geocode, quote_delivery
+from commerce.delivery import _LEGACY_GEOCODING, _GeoPoint, _address_attempts, _build_attempts, geocode, quote_delivery
 from core.models import StoreSetting
 
 
@@ -80,3 +80,62 @@ class QuoteDeliveryOriginModeTests(TestCase):
             quote_delivery("Jl. Tujuan No. 1, Pekanbaru")
         self.assertEqual(modes, [("Jalan Koperasi 1, Pekanbaru", True), ("Jl. Tujuan No. 1, Pekanbaru", False)])
         self.assertFalse(_LEGACY_GEOCODING.get())
+
+
+class CoarseResultTests(SimpleTestCase):
+    def test_attempts_without_the_street_are_marked_coarse(self):
+        attempts = _build_attempts("Jl. A 1, Kel. B, Kec. C, Pekanbaru")
+        self.assertEqual(
+            attempts,
+            [
+                ("Jalan A 1, B, C, Pekanbaru", False),
+                ("Jalan A, B, C, Pekanbaru", False),
+                ("B, C, Pekanbaru", True),
+                ("C, Pekanbaru", True),
+            ],
+        )
+
+    def test_duplicate_queries_do_not_shift_the_coarse_flags(self):
+        # Tanpa nomor rumah, percobaan 1 dan 2 sama; yang tanpa jalan tetap bertanda kasar.
+        attempts = _build_attempts("Jalan Sudirman, Kel. Cinta Raja, Kec. Sail, Pekanbaru")
+        self.assertEqual(attempts[0], ("Jalan Sudirman, Cinta Raja, Sail, Pekanbaru", False))
+        self.assertEqual([coarse for _, coarse in attempts], [False, True, True])
+
+    def test_hit_on_a_street_level_attempt_is_not_coarse(self):
+        with mock.patch("commerce.delivery.cache") as fake_cache, \
+                mock.patch("commerce.delivery._lookup", side_effect=[None, (0.5, 101.4)]):
+            fake_cache.get.return_value = None
+            point = geocode("Jl. A 1, Kel. B, Kec. C, Pekanbaru")
+        self.assertFalse(point.coarse)
+        self.assertEqual(fake_cache.set.call_args.args[1], [0.5, 101.4, 0])
+
+    def test_hit_after_dropping_the_street_is_coarse_and_cached_as_coarse(self):
+        with mock.patch("commerce.delivery.cache") as fake_cache, \
+                mock.patch("commerce.delivery._lookup", side_effect=[None, None, (0.5, 101.4)]):
+            fake_cache.get.return_value = None
+            point = geocode("Jl. A 1, Kel. B, Kec. C, Pekanbaru")
+        self.assertEqual(point, (0.5, 101.4))
+        self.assertTrue(point.coarse)
+        self.assertEqual(fake_cache.set.call_args.args[1], [0.5, 101.4, 1])
+
+    def test_cached_values_keep_their_coarse_flag(self):
+        with mock.patch("commerce.delivery.cache") as fake_cache:
+            fake_cache.get.return_value = [0.5, 101.4, 1]
+            self.assertTrue(geocode("Jalan A 1, Pekanbaru").coarse)
+            fake_cache.get.return_value = [0.5, 101.4]
+            self.assertFalse(geocode("Jalan A 1, Pekanbaru").coarse)
+
+
+class QuoteDeliveryCoarseTests(TestCase):
+    def test_coarse_match_goes_to_manual_review_instead_of_an_automatic_fee(self):
+        with mock.patch("commerce.delivery.geocode", return_value=_GeoPoint(0.5, 101.4, True)):
+            quote = quote_delivery("Jl. Tujuan No. 1, Kel. B, Kec. C, Pekanbaru")
+        self.assertTrue(quote["manual_review"])
+        self.assertIsNone(quote["distance_km"])
+        self.assertEqual(quote["fee"], 0)
+
+    def test_precise_match_still_gets_an_automatic_fee(self):
+        with mock.patch("commerce.delivery.geocode", return_value=_GeoPoint(0.5085725, 101.4245111, False)):
+            quote = quote_delivery("Jl. Tujuan No. 1, Kel. B, Kec. C, Pekanbaru")
+        self.assertFalse(quote["manual_review"])
+        self.assertEqual(quote["fee"], 10000)

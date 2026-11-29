@@ -128,18 +128,40 @@ def _clean_address_part(part):
     return " ".join(_ADDRESS_NOISE.sub(" ", part).split())
 
 
-def _address_attempts(address):
-    """Daftar query pencarian peta, dari yang paling spesifik ke yang lebih umum (maks. 4)."""
+def _build_attempts(address):
+    """Daftar (query, kasar) dari yang paling spesifik ke yang lebih umum (maks. 4).
+
+    "Kasar" berarti nama jalan sudah dibuang, jadi titik yang ditemukan hanya setingkat
+    kelurahan/kecamatan dan tidak cukup akurat untuk ongkir otomatis.
+    """
     parts = [p for p in (_clean_address_part(x) for x in _ADDRESS_SPLIT.split(address or "")) if p]
     if not parts:
         return []
     # Nomor rumah sering tidak ada di data peta, jadi coba juga tanpa nomor.
     no_number = [re.sub(r"\s+\d+[A-Za-z]?$", "", parts[0])] + parts[1:]
-    attempts = [", ".join(parts), ", ".join(no_number)]
+    candidates = [(", ".join(parts), False), (", ".join(no_number), False)]
     # Buang bagian depan satu per satu, tapi sisakan minimal dua bagian agar tidak
     # jatuh ke titik tengah kota (yang membuat ongkir otomatis salah).
-    attempts += [", ".join(parts[i:]) for i in range(1, min(len(parts) - 1, 3))]
-    return list(dict.fromkeys(a for a in attempts if a))[:4]
+    candidates += [(", ".join(parts[i:]), True) for i in range(1, min(len(parts) - 1, 3))]
+    attempts, seen = [], set()
+    for query, coarse in candidates:
+        if query and query not in seen:
+            seen.add(query)
+            attempts.append((query, coarse))
+    return attempts[:4]
+
+
+def _address_attempts(address):
+    return [query for query, _ in _build_attempts(address)]
+
+
+class _GeoPoint(tuple):
+    """Koordinat (lat, lon) yang membawa penanda `coarse` bila hanya ketemu setingkat kelurahan/kecamatan."""
+
+    def __new__(cls, lat, lon, coarse=False):
+        point = super().__new__(cls, (lat, lon))
+        point.coarse = coarse
+        return point
 
 
 # Alamat koperasi (asal) tetap dicari dengan cara lama supaya titik asal tidak bergeser;
@@ -166,11 +188,17 @@ def geocode(address):
     key = ("geocode:" if legacy else "geocode:v2:") + hashlib.sha256(normalized.encode("utf-8")).hexdigest()
     cached = cache.get(key)
     if cached is not None:
-        return None if cached == "__NOT_FOUND__" else tuple(cached)
+        if cached == "__NOT_FOUND__":
+            return None
+        # Format lama: [lat, lon]. Format baru: [lat, lon, 1 bila kasar].
+        return _GeoPoint(cached[0], cached[1], len(cached) > 2 and bool(cached[2]))
 
-    attempts = _legacy_address_attempts(address) if legacy else (_address_attempts(address) or [address.strip()])
+    if legacy:
+        attempts = [(query, False) for query in _legacy_address_attempts(address)]
+    else:
+        attempts = _build_attempts(address) or [(address.strip(), False)]
 
-    for query in attempts:
+    for query, coarse in attempts:
         try:
             point = _lookup(query)
         except urllib.error.HTTPError as exc:
@@ -187,8 +215,8 @@ def geocode(address):
             })
 
         if point:
-            cache.set(key, list(point), 60 * 60 * 24)
-            return point
+            cache.set(key, [point[0], point[1]] if legacy else [point[0], point[1], int(coarse)], 60 * 60 * 24)
+            return _GeoPoint(point[0], point[1], coarse)
 
     # Avoid repeating the same unsuccessful public geocoding requests on every checkout.
     cache.set(key, "__NOT_FOUND__", 60 * 60 * 6 if legacy else 60 * 60)
@@ -248,6 +276,14 @@ def quote_delivery(address):
             "fee": 0,
             "manual_review": True,
             "message": "Alamat belum dapat ditemukan di peta. Pesanan tetap dapat dikirim; admin akan menetapkan ongkir dan mengirimkan total akhir sebelum pembayaran.",
+        }
+    if getattr(destination, "coarse", False):
+        # Hanya ketemu setingkat kelurahan/kecamatan: terlalu kasar untuk ongkir otomatis.
+        return {
+            "distance_km": None,
+            "fee": 0,
+            "manual_review": True,
+            "message": "Alamat hanya ditemukan di peta sampai tingkat kelurahan/kecamatan, belum cukup tepat untuk ongkir otomatis. Pesanan tetap dapat dikirim; admin akan menetapkan ongkir dan mengirimkan total akhir sebelum pembayaran.",
         }
     distance = Decimal(str(round(haversine_km(origin, destination) * ROAD_FACTOR, 1)))
     if distance > Decimal(str(config["max_distance_km"])):
