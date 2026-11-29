@@ -1,0 +1,100 @@
+/* Focused styling for the admin's manual GoSend fee editor. */
+.role-shell--admin .delivery-fee-editor {
+  box-sizing: border-box;
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 16px 0;
+  padding: 20px;
+  border: 1px solid #e3eaf0;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #ffffff 0%, #fbfcfd 100%);
+  box-shadow: 0 5px 18px rgba(31, 58, 78, 0.055);
+}
+
+.role-shell--admin .delivery-fee-editor h3 {
+  margin: 0;
+  color: #263d50;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.role-shell--admin .delivery-fee-editor > p {
+  margin: 0;
+  color: #718394;
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.role-shell--admin .delivery-fee-editor label {
+  display: grid;
+  gap: 7px;
+  margin: 2px 0 0;
+  color: #526a7c;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.role-shell--admin .delivery-fee-editor input[type="number"] {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 13px;
+  border: 1px solid #dce5eb;
+  border-radius: 9px;
+  color: #20384b;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.role-shell--admin .delivery-fee-editor input[type="number"]:focus {
+  border-color: #ff8a76;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 113, 61, .12);
+}
+
+.role-shell--admin .delivery-fee-editor .primary {
+  justify-self: start;
+  width: auto;
+  max-width: 100%;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: normal;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.role-shell--admin .delivery-fee-editor .primary:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+
+@media (max-width: 560px) {
+  .role-shell--admin .delivery-fee-editor {
+    gap: 11px;
+    padding: 15px;
+    border-radius: 11px;
+  }
+
+  .role-shell--admin .delivery-fee-editor h3 {
+    font-size: 15px;
+  }
+
+  .role-shell--admin .delivery-fee-editor .primary {
+    justify-self: stretch;
+    width: 100%;
+    padding-inline: 12px;
+  }
+}
