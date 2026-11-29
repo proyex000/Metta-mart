@@ -725,7 +725,7 @@ export function Orders() {
  ${sheet("Ringkasan Transaksi", summaryHeaders, summaryRows)}
  ${sheet("Detail Barang", detailHeaders, detailRows)}
 </Workbook>`;
-    const blob = new Blob(["\\uFEFF", workbook], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const blob = new Blob(["\uFEFF", workbook], { type: "application/vnd.ms-excel;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
