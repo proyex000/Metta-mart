@@ -666,23 +666,74 @@ export function Orders() {
       && (!dateFrom || date >= dateFrom)
       && (!dateTo || date <= dateTo);
   });
-  const exportCsv = () => {
-    const escapeCell = (value: unknown) => {
-      const raw = String(value ?? "");
-      const safe = /^[=+@\-\t\r]/.test(raw) ? "'" + raw : raw;
-      return '"' + safe.replace(/"/g, '""') + '"';
+  const exportExcel = () => {
+    const xmlEscape = (value: unknown) => String(value ?? "")
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+    const cell = (value: unknown, type: "String" | "Number" = "String") => {
+      if (value === null || value === undefined || value === "") return "<Cell/>";
+      if (type === "Number" && Number.isFinite(Number(value))) {
+        return `<Cell><Data ss:Type="Number">${Number(value)}</Data></Cell>`;
+      }
+      return `<Cell><Data ss:Type="String">${xmlEscape(value)}</Data></Cell>`;
     };
-    const rows = [
-      ["Kode", "Tanggal", "Pelanggan", "Penerima", "Kanal", "Metode", "Status Pesanan", "Status Pembayaran", "Total", "Nama Pengirim", "Bank/E-wallet", "Akhir Rekening", "Pengambilan", "Ongkir", "Penerima Antar", "HP Penerima", "Alamat Antar"],
-      ...shown.map((order) => [order.code, new Date(order.created_at).toLocaleString("id-ID"), order.customer_name, order.beneficiary_name || "", order.sales_channel, order.payment_method, adminOrderStatus(order.status, order.delivery_method), adminPaymentStatus(order.payment_status), order.total, order.payment_sender_name, order.payment_source, order.payment_account_last4, deliveryLabel(order.delivery_method), order.delivery_fee, order.delivery_recipient, order.delivery_phone, order.delivery_address]),
+    const row = (values: [unknown, "String" | "Number"][]) =>
+      `<Row>${values.map(([value, type]) => cell(value, type)).join("")}</Row>`;
+    const sheet = (name: string, headers: string[], data: [unknown, "String" | "Number"][][]) =>
+      `<Worksheet ss:Name="${xmlEscape(name)}"><Table><Row>${headers.map((header) => `<Cell ss:StyleID="Header"><Data ss:Type="String">${xmlEscape(header)}</Data></Cell>`).join("")}</Row>${data.map(row).join("")}</Table></Worksheet>`;
+
+    const summaryHeaders = [
+      "Kode Pesanan", "Tanggal", "Pelanggan", "Penerima Barang", "Kanal", "Metode Pembayaran",
+      "Status Pesanan", "Status Pembayaran", "Metode Pengambilan", "Subtotal Barang (Rp)",
+      "Ongkir (Rp)", "Total Pembayaran (Rp)", "Uang Diterima (Rp)", "Kembalian (Rp)",
+      "Nama Pengirim", "Bank/E-wallet", "4 Digit Rekening", "Penerima GoSend", "No. HP Penerima",
+      "Alamat Pengantaran", "Catatan",
     ];
-    const csv = "\uFEFF" + rows.map((row) => row.map(escapeCell).join(",")).join("\r\n");
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    const summaryRows = shown.map((order) => [
+      [order.code, "String"], [new Date(order.created_at).toLocaleString("id-ID"), "String"],
+      [order.customer_name, "String"], [order.beneficiary_name || "", "String"],
+      [order.sales_channel === "pos" ? "POS" : "Online", "String"],
+      [({ cash: "Tunai", bank_transfer: "Transfer Bank", qris: "QRIS" })[order.payment_method], "String"],
+      [adminOrderStatus(order.status, order.delivery_method), "String"], [adminPaymentStatus(order.payment_status), "String"],
+      [deliveryLabel(order.delivery_method), "String"], [order.subtotal, "Number"], [order.delivery_fee, "Number"],
+      [order.total, "Number"], [order.cash_received, "Number"],
+      [order.change_due, "Number"], [order.payment_sender_name, "String"], [order.payment_source, "String"],
+      [order.payment_account_last4, "String"], [order.delivery_recipient, "String"], [order.delivery_phone, "String"],
+      [order.delivery_address, "String"], [order.note, "String"],
+    ] as [unknown, "String" | "Number"][]);
+
+    const detailHeaders = [
+      "Kode Pesanan", "Tanggal", "Pelanggan", "Kanal", "ID Produk", "Nama Produk",
+      "Harga Satuan (Rp)", "Jumlah", "Subtotal Barang (Rp)",
+    ];
+    const detailRows = shown.flatMap((order) => order.items.map((item) => [
+      [order.code, "String"], [new Date(order.created_at).toLocaleString("id-ID"), "String"],
+      [order.customer_name, "String"], [order.sales_channel === "pos" ? "POS" : "Online", "String"],
+      [item.product_id, "Number"], [item.product_name, "String"], [item.unit_price, "Number"],
+      [item.quantity, "Number"], [item.line_total, "Number"],
+    ] as [unknown, "String" | "Number"][]));
+
+    const workbook = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:html="http://www.w3.org/TR/REC-html40">
+ <Styles><Style ss:ID="Header"><Font ss:Bold="1"/><Interior ss:Color="#DDEFE8" ss:Pattern="Solid"/></Style></Styles>
+ ${sheet("Ringkasan Transaksi", summaryHeaders, summaryRows)}
+ ${sheet("Detail Barang", detailHeaders, detailRows)}
+</Workbook>`;
+    const blob = new Blob(["\\uFEFF", workbook], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `mettamart-transaksi-${new Date().toISOString().slice(0, 10)}.csv`;
+    anchor.download = `mettamart-pembukuan-${new Date().toISOString().slice(0, 10)}.xls`;
+    document.body.appendChild(anchor);
     anchor.click();
-    URL.revokeObjectURL(url);
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const act = async (action: "accept" | "ready" | "start-delivery" | "complete-delivery" | "complete-pickup" | "cancel") => {
     if (!selected || working) return;
@@ -772,8 +823,8 @@ export function Orders() {
                 <label className="orders-toolbar__field"><span>Sampai tanggal</span><input type="date" value={dateTo} min={dateFrom || undefined} onChange={(event) => setDateTo(event.target.value)} /></label>
               </div>
             </div>
-            <button className="secondary orders-toolbar__export" type="button" onClick={exportCsv} disabled={!shown.length}>
-              <Icon name="chart" size={16} /> Ekspor CSV <span>({shown.length})</span>
+            <button className="secondary orders-toolbar__export" type="button" onClick={exportExcel} disabled={!shown.length}>
+              <Icon name="chart" size={16} /> Ekspor Excel <span>({shown.length})</span>
             </button>
           </div>
         </div>
