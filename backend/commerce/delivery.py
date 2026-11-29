@@ -6,6 +6,7 @@ Ini bukan harga resmi GoSend; admin tetap memesan kurir secara manual.
 import hashlib
 import json
 import math
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -110,23 +111,48 @@ def _lookup(query):
     return float(rows[0]["lat"]), float(rows[0]["lon"])
 
 
+_ADDRESS_SPLIT = re.compile(r"[,;\r\n]+|\\n")
+# Kata yang lazim ditulis pembeli tetapi tidak ada di nama tempat OpenStreetMap.
+_ADDRESS_NOISE = re.compile(
+    r"\b(?:rt|rw)\.?\s*\d+(?:\s*/\s*(?:rw\.?\s*)?\d+)?"
+    r"|\b(?:kecamatan|kec|kelurahan|kel|desa)\b\.?",
+    re.I,
+)
+
+
+def _clean_address_part(part):
+    part = re.sub(r"\bjl\b\.?", "Jalan ", part, flags=re.I)
+    part = re.sub(r"\bgg\b\.?", "Gang ", part, flags=re.I)
+    part = re.sub(r"\b(?:no|nomor)\b\.?\s*(?=\d)", "", part, flags=re.I)
+    return " ".join(_ADDRESS_NOISE.sub(" ", part).split())
+
+
+def _address_attempts(address):
+    """Daftar query pencarian peta, dari yang paling spesifik ke yang lebih umum (maks. 4)."""
+    parts = [p for p in (_clean_address_part(x) for x in _ADDRESS_SPLIT.split(address or "")) if p]
+    if not parts:
+        return []
+    # Nomor rumah sering tidak ada di data peta, jadi coba juga tanpa nomor.
+    no_number = [re.sub(r"\s+\d+[A-Za-z]?$", "", parts[0])] + parts[1:]
+    attempts = [", ".join(parts), ", ".join(no_number)]
+    # Buang bagian depan satu per satu, tapi sisakan minimal dua bagian agar tidak
+    # jatuh ke titik tengah kota (yang membuat ongkir otomatis salah).
+    attempts += [", ".join(parts[i:]) for i in range(1, min(len(parts) - 1, 3))]
+    return list(dict.fromkeys(a for a in attempts if a))[:4]
+
+
 def geocode(address):
     """Cari koordinat alamat; cache juga hasil alamat yang tidak ditemukan."""
     normalized = " ".join((address or "").strip().lower().split())
     if not normalized:
         return None
 
-    key = "geocode:" + hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+    key = "geocode:v2:" + hashlib.sha256(normalized.encode("utf-8")).hexdigest()
     cached = cache.get(key)
     if cached is not None:
         return None if cached == "__NOT_FOUND__" else tuple(cached)
 
-    parts = [part.strip() for part in address.replace("\\n", ",").split(",") if part.strip()]
-    attempts = list(dict.fromkeys(
-        ", ".join(parts[start:])
-        for start in range(min(len(parts), 3))
-        if ", ".join(parts[start:])
-    )) or [address.strip()]
+    attempts = _address_attempts(address) or [address.strip()]
 
     for query in attempts:
         try:
@@ -149,8 +175,10 @@ def geocode(address):
             return point
 
     # Avoid repeating the same unsuccessful public geocoding requests on every checkout.
-    cache.set(key, "__NOT_FOUND__", 60 * 60 * 6)
+    cache.set(key, "__NOT_FOUND__", 60 * 60)
     return None
+
+
 def haversine_km(a, b):
     lat1, lon1, lat2, lon2 = map(math.radians, (a[0], a[1], b[0], b[1]))
     h = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
