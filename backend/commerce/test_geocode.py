@@ -1,8 +1,9 @@
 from unittest import mock
 
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
 
-from commerce.delivery import _address_attempts, geocode
+from commerce.delivery import _LEGACY_GEOCODING, _address_attempts, geocode, quote_delivery
+from core.models import StoreSetting
 
 
 class AddressAttemptsTests(SimpleTestCase):
@@ -48,3 +49,34 @@ class GeocodeFallbackTests(SimpleTestCase):
             self.assertIsNone(geocode("Jalan Tidak Ada 99, Pekanbaru"))
         self.assertEqual(fake_cache.set.call_args.args[1], "__NOT_FOUND__")
         self.assertEqual(fake_cache.set.call_args.args[2], 60 * 60)
+
+
+class OriginKeepsLegacySearchTests(SimpleTestCase):
+    def test_legacy_mode_searches_exactly_like_before_and_keeps_the_old_cache_key(self):
+        token = _LEGACY_GEOCODING.set(True)
+        try:
+            with mock.patch("commerce.delivery.cache") as fake_cache, \
+                    mock.patch("commerce.delivery._lookup", return_value=(0.5, 101.4)) as lookup:
+                fake_cache.get.return_value = None
+                geocode("Jl. Sudirman No. 12, Kel. Cinta Raja, Kec. Sail, Pekanbaru")
+        finally:
+            _LEGACY_GEOCODING.reset(token)
+        self.assertEqual(lookup.call_args_list[0].args[0], "Jl. Sudirman No. 12, Kel. Cinta Raja, Kec. Sail, Pekanbaru")
+        cache_key = fake_cache.get.call_args.args[0]
+        self.assertTrue(cache_key.startswith("geocode:"))
+        self.assertFalse(cache_key.startswith("geocode:v2:"))
+
+
+class QuoteDeliveryOriginModeTests(TestCase):
+    def test_origin_uses_legacy_search_and_buyer_address_uses_new_search(self):
+        StoreSetting.objects.create(key="delivery_settings", value={"origin_address": "Jalan Koperasi 1, Pekanbaru"})
+        modes = []
+
+        def fake_geocode(address):
+            modes.append((address, _LEGACY_GEOCODING.get()))
+            return (0.5, 101.4)
+
+        with mock.patch("commerce.delivery.geocode", side_effect=fake_geocode):
+            quote_delivery("Jl. Tujuan No. 1, Pekanbaru")
+        self.assertEqual(modes, [("Jalan Koperasi 1, Pekanbaru", True), ("Jl. Tujuan No. 1, Pekanbaru", False)])
+        self.assertFalse(_LEGACY_GEOCODING.get())

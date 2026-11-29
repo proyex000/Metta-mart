@@ -3,6 +3,7 @@
 Ongkir adalah ESTIMASI berbasis jarak (garis lurus x faktor jalan) dengan tarif yang diatur admin.
 Ini bukan harga resmi GoSend; admin tetap memesan kurir secara manual.
 """
+import contextvars
 import hashlib
 import json
 import math
@@ -141,18 +142,33 @@ def _address_attempts(address):
     return list(dict.fromkeys(a for a in attempts if a))[:4]
 
 
+# Alamat koperasi (asal) tetap dicari dengan cara lama supaya titik asal tidak bergeser;
+# koordinat tetap koperasi sudah dikonfirmasi. Cara baru hanya untuk alamat pembeli.
+_LEGACY_GEOCODING = contextvars.ContextVar("legacy_geocoding", default=False)
+
+
+def _legacy_address_attempts(address):
+    parts = [part.strip() for part in address.replace("\\n", ",").split(",") if part.strip()]
+    return list(dict.fromkeys(
+        ", ".join(parts[start:])
+        for start in range(min(len(parts), 3))
+        if ", ".join(parts[start:])
+    )) or [address.strip()]
+
+
 def geocode(address):
     """Cari koordinat alamat; cache juga hasil alamat yang tidak ditemukan."""
     normalized = " ".join((address or "").strip().lower().split())
     if not normalized:
         return None
 
-    key = "geocode:v2:" + hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+    legacy = _LEGACY_GEOCODING.get()
+    key = ("geocode:" if legacy else "geocode:v2:") + hashlib.sha256(normalized.encode("utf-8")).hexdigest()
     cached = cache.get(key)
     if cached is not None:
         return None if cached == "__NOT_FOUND__" else tuple(cached)
 
-    attempts = _address_attempts(address) or [address.strip()]
+    attempts = _legacy_address_attempts(address) if legacy else (_address_attempts(address) or [address.strip()])
 
     for query in attempts:
         try:
@@ -175,7 +191,7 @@ def geocode(address):
             return point
 
     # Avoid repeating the same unsuccessful public geocoding requests on every checkout.
-    cache.set(key, "__NOT_FOUND__", 60 * 60)
+    cache.set(key, "__NOT_FOUND__", 60 * 60 * 6 if legacy else 60 * 60)
     return None
 
 
@@ -207,11 +223,14 @@ def quote_delivery(address):
     # tidak dapat ditemukan oleh Nominatim.
     origin = None
     if origin_address:
+        token = _LEGACY_GEOCODING.set(True)
         try:
             origin = geocode(origin_address)
         except ValidationError:
             # Estimasi tetap dapat berjalan dengan pin sekolah yang tersimpan.
             origin = None
+        finally:
+            _LEGACY_GEOCODING.reset(token)
     if not origin:
         origin = SCHOOL_ORIGIN_COORDINATES
     try:
