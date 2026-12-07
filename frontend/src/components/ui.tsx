@@ -253,3 +253,26 @@ export function Modal({ title, close, children }: { title: string; close: () => 
     </div>
   );
 }
+
+
+export function LoadingState({
+  message,
+  variant = "compact",
+  className = "",
+}: {
+  message: string;
+  variant?: "compact" | "card";
+  className?: string;
+}) {
+  return (
+    <div
+      className={`loading-state loading-state--${variant}${className ? ` ${className}` : ""}`}
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+    >
+      <span className="loading-state__spinner" aria-hidden="true" />
+      <span className="loading-state__message">{message}</span>
+    </div>
+  );
+}
