@@ -6119,7 +6119,7 @@ body {
   color: var(--red);
   background: #fff1f3;
   border: 1px solid #ffd3db;
-  border-radius: 999px;
+  border-radius: 8px; /* sama dengan .role-content .primary/.secondary & .mini-icon */
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
