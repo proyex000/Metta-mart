@@ -6153,3 +6153,58 @@ body {
     min-height: 36px;
   }
 }
+
+
+/* Consistent loading states. Scoped to the new component only. */
+.loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  color: #687989;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.loading-state__spinner {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  border: 2px solid #f3cbd0;
+  border-top-color: var(--red);
+  border-radius: 50%;
+  animation: spin .75s linear infinite;
+}
+.loading-state__message { min-width: 0; }
+.loading-state--compact {
+  min-height: 32px;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 8px 4px;
+  font-size: 12px;
+}
+.loading-state--card {
+  min-height: 116px;
+  margin: 0 0 16px;
+  padding: 24px 20px;
+  background: #fff;
+  border: 1px solid #eaf0f4;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.shop-search-loading { padding: 10px 9px; }
+.checkout-settings-loading {
+  margin: 12px 0 0;
+  padding: 11px 12px;
+  color: #687989;
+  background: #f7f9fa;
+  border: 1px solid #e8eef2;
+  border-radius: 8px;
+}
+.loading-state.contact-info__loading { justify-content: center; }
+.receipt-loading__state { justify-content: center; padding: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .loading-state__spinner { animation: none; }
+}

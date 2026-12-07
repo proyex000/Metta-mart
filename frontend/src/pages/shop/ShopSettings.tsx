@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router";
-import { Icon, PageTitle } from "../../components/ui";
+import { Icon, LoadingState, PageTitle } from "../../components/ui";
 import { ChangePasswordForm } from "../../components/ChangePasswordForm";
 import { useAuth } from "../../hooks/useAuth";
 import { getNotificationPreferences, saveNotificationPreferences } from "../../services/auth";
@@ -132,7 +132,7 @@ export function ShopSettings({ role }: { role: ShopRole }) {
               <p>Pilih informasi yang ingin Anda terima di akun ini.</p>
             </div>
           </div>
-          {preferencesLoading && <p className="shop-settings-preferences-status">Memuat preferensi notifikasi...</p>}
+          {preferencesLoading && <LoadingState message="Memuat preferensi notifikasi..." variant="compact" className="shop-settings-preferences-status" />}
           {!preferencesLoading && preferences && (
             <>
               <div className="shop-settings-toggle-row">

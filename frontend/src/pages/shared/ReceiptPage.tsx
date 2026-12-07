@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { fetchOrder, type CommerceOrder } from "../../services/commerce";
+import { LoadingState } from "../../components/ui";
 
 type PaperWidth = "58" | "80";
 
@@ -52,7 +53,7 @@ export function ReceiptPage() {
     return () => { active = false; };
   }, [code]);
 
-  if (loading) return <main className="receipt-loading">Memuat struk transaksi...</main>;
+  if (loading) return <main className="receipt-loading"><LoadingState message="Memuat struk transaksi..." variant="compact" className="receipt-loading__state" /></main>;
   if (error || !order) return (
     <main className="receipt-loading">
       <h1>Struk tidak dapat dibuka</h1>

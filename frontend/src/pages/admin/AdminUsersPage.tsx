@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { createManagedUser, fetchManagedUsers, resetManagedUserPassword, updateManagedUser, type ManagedUser } from "../../services/accounts";
 import { useAuth } from "../../hooks/useAuth";
+import { LoadingState } from "../../components/ui";
 import "./AdminUsersPage.css";
 
 const roleLabel: Record<ManagedUser["role"], string> = {
@@ -241,7 +242,7 @@ export function AdminUsersPage() {
             <option value="admin">Admin</option>
           </select>
         </div>
-        {loading ? <p>Memuat daftar akun...</p> : (
+        {loading ? <LoadingState message="Memuat daftar akun..." variant="compact" className="admin-users-empty" /> : (
           <div className="desktop-table">
             <table>
               <thead><tr><th>Nama</th><th>Identitas login</th><th>Jenis</th><th>Status</th><th>Aksi</th></tr></thead>
