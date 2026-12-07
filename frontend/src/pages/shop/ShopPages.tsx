@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
-import { Icon, Modal, PageTitle, ProductArt, Status } from "../../components/ui";
+import { Icon, LoadingState, Modal, PageTitle, ProductArt, Status } from "../../components/ui";
 import {
   ALL_CATEGORIES,
   categories,
@@ -92,8 +92,10 @@ export function ShopDashboard({ role }: { role: Exclude<Role, "admin"> }) {
                 <span><b>{product.name}</b><small>{categoryLabel(product.category)} · {money(product.price)}</small></span>
                 <small>{stockLabel(product.stock)}</small>
               </Link>
-            )) : (
-              <p>{productLoad.loading ? "Memuat katalog produk..." : "Produk tidak ditemukan."}</p>
+            )) : productLoad.loading ? (
+              <LoadingState message="Memuat katalog produk..." variant="compact" className="shop-search-loading" />
+            ) : (
+              <p>Produk tidak ditemukan.</p>
             )}
             <Link className="shop-search-all" to={`${base}/stock?q=${encodeURIComponent(productQuery.trim())}`} onClick={() => setProductSearchOpen(false)}>
               Lihat semua hasil untuk “{productQuery.trim()}”
@@ -110,7 +112,7 @@ export function ShopDashboard({ role }: { role: Exclude<Role, "admin"> }) {
         latestOrder ? <section className="recent-order"><span className="mini-icon"><Icon name="bag" /></span><div><b>#{latestOrder.code}</b><small>{latestOrder.beneficiary_name ? `Untuk ${latestOrder.beneficiary_name} · ` : ""}{new Date(latestOrder.created_at).toLocaleString("id-ID")}</small></div><Status>{statusText}</Status><strong>{money(latestOrder.total)}</strong><Link to={`${base}/orders/${latestOrder.code}`}>Detail</Link></section> : <div className="empty-state"><p>Belum ada pesanan dari akun ini.</p></div>
       ) : (
         <>
-          {productLoad.loading && !products.length && <p className="table-foot">Memuat katalog produk...</p>}
+          {productLoad.loading && !products.length && <LoadingState message="Memuat katalog produk..." variant="compact" className="table-foot" />}
           {productLoad.error && <p className="payment-unavailable" role="alert">{productLoad.error} <button type="button" className="secondary small" onClick={() => refreshProducts().catch(() => undefined)}>Coba lagi</button></p>}
           {!productLoad.loading && !productLoad.error && <section className="product-strip shop-strip">{products.slice(0, 3).map((product) => <article key={product.id}><ProductArt type={product.art} imageUrl={product.image_url} /><b>{product.name}</b><span>{money(product.price)}</span><Status>{stockLabel(product.stock)}</Status><Link to={`${base}/order?product=${product.id}`}>Pesan</Link></article>)}</section>}
         </>
@@ -170,7 +172,7 @@ export function ShopStock({ role }: { role: Exclude<Role, "admin"> }) {
           </button>
         ))}
       </div>
-      {productLoad.loading && !products.length && <p className="table-foot">Memuat katalog produk...</p>}
+      {productLoad.loading && !products.length && <LoadingState message="Memuat katalog produk..." variant="compact" className="table-foot" />}
       {productLoad.error && <p className="payment-unavailable" role="alert">{productLoad.error} <button type="button" className="secondary small" onClick={() => refreshProducts().catch(() => undefined)}>Coba lagi</button></p>}
       <section className="shop-product-grid">
         {list.map((product) => (
@@ -356,7 +358,7 @@ export function CreateOrder({ role }: { role: Exclude<Role, "admin"> }) {
         <Icon name="bag" size={30} />
       </section>
       <h2 className="subheading">Detail Pesanan</h2>
-      {productLoad.loading && !products.length && <p className="table-foot">Memuat katalog produk...</p>}
+      {productLoad.loading && !products.length && <LoadingState message="Memuat katalog produk..." variant="compact" className="table-foot" />}
       {productLoad.error && <p className="payment-unavailable" role="alert">{productLoad.error} <button type="button" className="secondary small" onClick={() => refreshProducts().catch(() => undefined)}>Coba lagi</button></p>}
       <section className="order-builder">
         {products.map((product) => (
@@ -449,10 +451,14 @@ export function CreateOrder({ role }: { role: Exclude<Role, "admin"> }) {
           <Icon name="bag" size={22} />
         </div>
         {!settingsReady ? (
-          <div className="payment-unavailable" role="alert">
-            {settingsLoading ? "Memuat pengaturan koperasi..." : "Pengaturan pembayaran tidak dapat dimuat. " + settingsError}
-            {!settingsLoading && <button type="button" className="secondary small" onClick={() => void loadCheckoutSettings()}>Coba Muat Ulang</button>}
-          </div>
+          settingsLoading ? (
+            <LoadingState message="Memuat pengaturan koperasi..." variant="compact" className="checkout-settings-loading" />
+          ) : (
+            <div className="payment-unavailable" role="alert">
+              {"Pengaturan pembayaran tidak dapat dimuat. " + settingsError}
+              <button type="button" className="secondary small" onClick={() => void loadCheckoutSettings()}>Coba Muat Ulang</button>
+            </div>
+          )
         ) : methods.length ? (
           <div className="payment-method-list">
             {methods.map((method) => (
@@ -528,7 +534,7 @@ export function ShopOrders({ role }: { role: Exclude<Role, "admin"> }) {
       <div className="tabs shop-tabs">
         {tabs.map((item) => <button className={tab === item ? "active" : ""} onClick={() => setTab(item)} key={item}>{item}</button>)}
       </div>
-      {loading && <p>Memuat pesanan...</p>}
+      {loading && <LoadingState message="Memuat pesanan..." variant="card" />}
       {error && <p className="payment-unavailable" role="alert">{error}</p>}
       {!loading && !error && !shown.length && <div className="empty-state"><h2>Belum ada pesanan</h2><p>Pesanan yang dibuat akan muncul di sini.</p></div>}
       <section className="shop-orders">
@@ -551,7 +557,7 @@ const DAY_ORDER = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 function ContactInfo({ store, error, orderCode }: { store: StorefrontSettings | null; error: string; orderCode: string }) {
   if (error) return <p className="payment-unavailable" role="alert">{error}</p>;
-  if (!store) return <p className="contact-info__loading">Memuat info kontak...</p>;
+  if (!store) return <LoadingState message="Memuat info kontak..." variant="compact" className="contact-info__loading" />;
   const { phone, email, address } = store.store_profile;
   const phoneHref = phone.trim().replace(/\D/g, "");
   const emailAddress = email.trim();
@@ -662,7 +668,7 @@ export function OrderDetail({ role }: { role: Exclude<Role, "admin"> }) {
       setPaymentMessage(reason instanceof Error ? reason.message : "Referensi pembayaran gagal dikirim.");
     } finally { setSendingPayment(false); }
   };
-  if (loading) return <p>Memuat detail pesanan...</p>;
+  if (loading) return <LoadingState message="Memuat detail pesanan..." variant="card" />;
   if (error || !order) return <div className="empty-state"><h2>Pesanan tidak ditemukan</h2><p>{error || "Periksa kembali nomor pesanan."}</p><button className="primary" onClick={() => navigate(-1)}>Kembali</button></div>;
   const status = orderStatusText(order.status, order.delivery_method);
   const isGosend = order.delivery_method === "gosend";
@@ -792,7 +798,7 @@ export function ShopNotifications() {
   return (
     <>
       <PageTitle title="Notifikasi" subtitle="Informasi pesanan dan pengumuman dari koperasi." />
-      {loading && <p>Memuat notifikasi...</p>}
+      {loading && <LoadingState message="Memuat notifikasi..." variant="card" />}
       {error && <p className="payment-unavailable" role="alert">{error}</p>}
       {!loading && !error && !items.length && <div className="empty-state"><h2>Belum ada notifikasi</h2><p>Informasi terbaru dari koperasi akan muncul di sini.</p></div>}
       <section className="shop-notices">
