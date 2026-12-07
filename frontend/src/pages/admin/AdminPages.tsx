@@ -1,5 +1,6 @@
 import { ChangeEvent, FormEvent, ReactNode, useEffect, useMemo, useState } from "react";
 import { useAuth } from "../../hooks/useAuth";
+import { LoadingState } from "../../components/ui";
 import { ChangePasswordForm } from "../../components/ChangePasswordForm";
 import { ALL_CATEGORIES, categories, categoryLabel, isCategoryId, type CategoryId } from "../../data/categories";
 import { productService, refreshProducts, stockLabel, useProductLoadState, useProducts } from "../../services/products";
@@ -205,7 +206,7 @@ export function Dashboard() {
   return (
     <>
       <Header title="Dashboard Koperasi" subtitle="Ringkasan operasional berdasarkan data aktual MettaMart." />
-      {loading && <div className="panel"><p>Memuat ringkasan dari server...</p></div>}
+      {loading && <LoadingState message="Memuat ringkasan dari server..." variant="card" />}
       {error && <p className="auth-error" role="alert">{error}</p>}
       {summary && <>
         <section className="stat-grid">
@@ -411,7 +412,7 @@ export function Stock() {
             <Icon name="plus" size={16} /> Tambah Produk
           </button>
         </div>
-        {productLoad.loading && !items.length && <p className="table-foot">Memuat katalog produk...</p>}
+        {productLoad.loading && !items.length && <LoadingState message="Memuat katalog produk..." variant="compact" className="table-foot" />}
         {productLoad.error && <div className="auth-error" role="alert"><p>{productLoad.error}</p><button type="button" className="secondary small" onClick={() => refreshProducts().catch(() => undefined)}>Coba Muat Ulang Katalog</button></div>}
         <div className="desktop-table">
           <table>
@@ -828,7 +829,7 @@ export function Orders() {
             </button>
           </div>
         </div>
-        {loading ? <p>Memuat pesanan...</p> : (
+        {loading ? <LoadingState message="Memuat pesanan..." variant="compact" /> : (
           <div className="desktop-table"><table><thead><tr><th>No</th><th>Kode Pesanan</th><th>Tanggal</th><th>Pelanggan</th><th>Total</th><th>Pengambilan</th><th>Status</th><th>Aksi</th></tr></thead>
             <tbody>{shown.map((order, index) => <tr key={order.code}><td>{index + 1}</td><td><b>{order.code}</b></td><td>{new Date(order.created_at).toLocaleString("id-ID")}</td><td>{order.customer_name}</td><td><b>{order.delivery_method === "gosend" && !order.delivery_fee_confirmed ? "Ongkir belum diatur" : money(order.total)}</b></td><td><span className={`delivery-badge delivery-badge--${order.delivery_method}`}>{deliveryLabel(order.delivery_method)}</span></td><td><Status>{adminOrderStatus(order.status, order.delivery_method)}</Status></td><td><button className="primary small" onClick={() => { setDeliveryFeeInput(String(order.delivery_fee ?? 0)); setPaymentActionNote(""); setSelected(order); }}>Detail</button></td></tr>)}</tbody>
           </table></div>
@@ -945,7 +946,7 @@ export function Notifications() {
       </section>
       <section className="panel table-panel">
         <div className="panel__title"><h2>Aktivitas Notifikasi Admin</h2><small>Pesanan dan pembayaran</small></div>
-        {loading && <p>Memuat...</p>}
+        {loading && <LoadingState message="Memuat notifikasi..." variant="compact" />}
         {!loading && !items.length && <p className="table-foot">Belum ada aktivitas notifikasi.</p>}
         <div className="shop-notices">
           {items.map((notice) => (
@@ -1069,7 +1070,7 @@ export function Reports() {
               <button className="primary small" type="button" disabled={!chartFrom || !chartTo || chartFrom > chartTo} onClick={() => setChartAppliedRange({ from: chartFrom, to: chartTo })}>Terapkan</button>
             </div>
           )}
-          {chartPeriod === "custom" && !chartAppliedRange ? <p className="table-foot">Pilih tanggal awal dan akhir, lalu tekan Terapkan.</p> : chartLoading ? <p className="table-foot">Memuat grafik...</p> : chartRows.every((day) => day.total === 0) ? (
+          {chartPeriod === "custom" && !chartAppliedRange ? <p className="table-foot">Pilih tanggal awal dan akhir, lalu tekan Terapkan.</p> : chartLoading ? <LoadingState message="Memuat grafik..." variant="compact" className="table-foot" /> : chartRows.every((day) => day.total === 0) ? (
             <p className="table-foot">Belum ada penjualan pada periode ini.</p>
           ) : (
             <div className="report-chart">
@@ -1101,7 +1102,7 @@ export function Reports() {
               <button className="primary small" type="button" disabled={!productFrom || !productTo || productFrom > productTo} onClick={() => setProductAppliedRange({ from: productFrom, to: productTo })}>Terapkan</button>
             </div>
           )}
-          {productPeriod === "custom" && !productAppliedRange ? <p className="table-foot">Pilih tanggal awal dan akhir, lalu tekan Terapkan.</p> : productLoading ? <p className="table-foot">Memuat produk terlaris...</p> : productReport?.top_products.length ? (
+          {productPeriod === "custom" && !productAppliedRange ? <p className="table-foot">Pilih tanggal awal dan akhir, lalu tekan Terapkan.</p> : productLoading ? <LoadingState message="Memuat produk terlaris..." variant="compact" className="table-foot" /> : productReport?.top_products.length ? (
             <div className="top-products-list">
               {productReport.top_products.map((product) => (
                 <div key={product.product_name}>
@@ -1181,7 +1182,7 @@ export function POS() {
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari nama produk..." aria-label="Cari produk" />
           </label>
           <div className="pos-product-list">
-            {productLoad.loading && !products.length && <p className="table-foot">Memuat katalog produk...</p>}
+            {productLoad.loading && !products.length && <LoadingState message="Memuat katalog produk..." variant="compact" className="table-foot" />}
             {productLoad.error && <p className="auth-error" role="alert">{productLoad.error} <button type="button" className="secondary small" onClick={() => refreshProducts().catch(() => undefined)}>Coba lagi</button></p>}
             {visibleProducts.map((product) => (
               <article key={product.id} className={counts[product.id] ? "is-selected" : ""}>
