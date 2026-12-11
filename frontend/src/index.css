@@ -4018,10 +4018,16 @@ td b {
   grid-template-rows: auto auto minmax(0, 1fr);
 }
 .pos-product-list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
+}
+.pos-product-list > article {
+  flex: 0 0 auto;
 }
 .pos-summary {
   display: grid;
