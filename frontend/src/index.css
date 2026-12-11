@@ -3999,7 +3999,7 @@ td b {
   line-height: 1;
 }
 
-/* POS Koperasi */
+/* POS Koperasi: kedua panel sejajar tingginya di desktop tanpa tinggi paksa. */
 .pos-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.95fr);
@@ -4009,7 +4009,6 @@ td b {
 .pos-products,
 .pos-summary {
   min-width: 0;
-  height: clamp(600px, calc(100vh - 190px), 680px);
   min-height: 0;
   box-sizing: border-box;
   padding: 20px;
@@ -4017,7 +4016,6 @@ td b {
 .pos-products {
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr);
-  overflow: hidden;
 }
 .pos-product-list {
   min-height: 0;
@@ -4027,10 +4025,12 @@ td b {
 }
 .pos-summary {
   display: grid;
-  grid-template-rows: auto minmax(90px, 1fr) auto auto auto auto;
-  align-content: stretch;
+  align-content: start;
   gap: 12px;
-  overflow: hidden;
+}
+.pos-summary__items {
+  max-height: 240px;
+  overflow-y: auto;
 }
 .pos-summary .panel__title {
   margin: 0;
@@ -4400,26 +4400,31 @@ td b {
   min-height: 44px;
 }
 
+/* Tablet dan mobile: panel ditumpuk, tinggi mengikuti isi, daftar tetap bisa discroll. */
 @media (max-width: 1100px) {
   .pos-layout {
     grid-template-columns: minmax(0, 1fr);
-    align-items: start;
+    align-items: stretch;
   }
   .pos-products,
   .pos-summary {
     height: auto;
     min-height: 0;
-    overflow: visible;
+  }
+  .pos-products {
+    grid-template-rows: auto auto auto;
   }
   .pos-product-list {
-    max-height: 420px;
+    max-height: 360px;
     overflow-y: auto;
   }
   .pos-summary {
-    grid-template-rows: auto auto auto auto auto auto;
+    display: grid;
+    grid-template-rows: auto auto auto auto auto;
+    align-content: start;
   }
   .pos-summary__items {
-    max-height: 280px;
+    max-height: 240px;
   }
 }
 @media (max-width: 600px) {
