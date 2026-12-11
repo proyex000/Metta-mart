@@ -1483,10 +1483,22 @@ export function Settings() {
             {field("No. Telepon", "phone", "tel")}
           </>}
           {tab === "account" && <>
-            <h2>Akun Admin</h2>
-            <p>Ubah informasi profil admin dan kelola password akun sendiri.</p>
-            {field("Nama Admin", "adminName")}
-            {field("Email Admin", "adminEmail", "email")}
+            <section className="settings-account-section settings-account-profile">
+              <h2>Akun Admin</h2>
+              <p>Ubah informasi profil admin.</p>
+              {field("Nama Admin", "adminName")}
+              {field("Email Admin", "adminEmail", "email")}
+              <div className="settings-form-footer">
+                <button type="submit" className="primary">Simpan Pengaturan</button>
+                {profileSaveError && <span className="logo-upload__error" role="alert">{profileSaveError}</span>}
+                {saved && <span role="status">Perubahan tersimpan di server.</span>}
+              </div>
+            </section>
+            <section className="settings-account-section settings-account-security">
+              <h3>Keamanan akun</h3>
+              <p>Perbarui password akun admin secara berkala.</p>
+              <ChangePasswordForm />
+            </section>
           </>}
           {tab === "payment" && <>
             <h2>Metode Pembayaran</h2>
@@ -1566,15 +1578,11 @@ export function Settings() {
             {toggle("Promo dan pengumuman", "promoAlerts", "Izinkan pengumuman promo ke pelanggan.")}
           </>}
           {settingsLoadError && <p className="auth-error" role="alert">{settingsLoadError}</p>}
-          <div className="settings-form-footer">
+          {tab !== "account" && <div className="settings-form-footer">
             <button type="submit" className="primary">Simpan Pengaturan</button>
             {profileSaveError && <span className="logo-upload__error" role="alert">{profileSaveError}</span>}
             {saved && <span role="status">Perubahan tersimpan di server.</span>}
-          </div>
-          {tab === "account" && <>
-            <h3>Keamanan akun</h3>
-            <ChangePasswordForm />
-          </>}
+          </div>}
         </form>
         <div className="logo-upload">
           <span className="logo-upload__title">Logo Toko</span>
