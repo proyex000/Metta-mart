@@ -4019,6 +4019,7 @@ td b {
 }
 .pos-product-list {
   min-height: 0;
+  max-height: 360px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
@@ -4420,7 +4421,6 @@ td b {
   }
   .pos-summary {
     display: grid;
-    grid-template-rows: auto auto auto auto auto;
     align-content: start;
   }
   .pos-summary__items {
