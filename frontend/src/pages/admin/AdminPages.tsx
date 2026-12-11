@@ -1,4 +1,5 @@
 import { ChangeEvent, FormEvent, ReactNode, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
 import { LoadingState } from "../../components/ui";
 import { ChangePasswordForm } from "../../components/ChangePasswordForm";
@@ -1496,8 +1497,8 @@ export function Settings() {
             </section>
             <section className="settings-account-section settings-account-security">
               <h3>Keamanan akun</h3>
-              <p>Perbarui password akun admin secara berkala.</p>
-              <ChangePasswordForm />
+              <p>Perbarui password akun admin untuk menjaga keamanan akun.</p>
+              <Link className="primary settings-password-link" to="/admin/change-password">Ubah Password</Link>
             </section>
           </>}
           {tab === "payment" && <>
