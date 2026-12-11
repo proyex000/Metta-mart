@@ -115,6 +115,7 @@ export const router = createBrowserRouter([
       { path: "notifications", Component: Notifications },
       { path: "reports", Component: Reports },
       { path: "settings", Component: Settings },
+      { path: "change-password", element: <ShopChangePassword role="admin" /> },
       { path: "users", Component: AdminUsersPage },
       { path: "*", Component: RoleNotFound },
     ],
