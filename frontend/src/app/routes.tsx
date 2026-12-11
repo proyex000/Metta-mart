@@ -22,6 +22,7 @@ import {
   ShopStock,
 } from "../pages/shop/ShopPages";
 import { ShopSettings } from "../pages/shop/ShopSettings";
+import { ShopChangePassword } from "../pages/shop/ShopChangePassword";
 import { ReceiptPage } from "../pages/shared/ReceiptPage";
 import { AdminUsersPage } from "../pages/admin/AdminUsersPage";
 import type { Role } from "../types";
@@ -130,6 +131,7 @@ export const router = createBrowserRouter([
       { path: "orders/:code/receipt", Component: ReceiptPage },
       { path: "notifications", Component: ShopNotifications },
       { path: "settings", element: <ShopSettings role="parent" /> },
+      { path: "change-password", element: <ShopChangePassword role="parent" /> },
       { path: "*", Component: RoleNotFound },
     ],
   },
@@ -145,6 +147,7 @@ export const router = createBrowserRouter([
       { path: "orders/:code/receipt", Component: ReceiptPage },
       { path: "notifications", Component: ShopNotifications },
       { path: "settings", element: <ShopSettings role="student" /> },
+      { path: "change-password", element: <ShopChangePassword role="student" /> },
       { path: "*", Component: RoleNotFound },
     ],
   },
