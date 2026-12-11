@@ -6539,10 +6539,26 @@ body {
     display: none;
   }
   .role-shell--admin .payment-method-list {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .role-shell--admin .payment-method-card {
+    padding: 11px 10px;
   }
   .role-shell--admin .payment-method-card .settings-toggle {
-    min-height: 54px;
+    min-height: 72px;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .role-shell--admin .payment-method-card .settings-toggle span {
+    min-width: 0;
+  }
+  .role-shell--admin .payment-method-card .settings-toggle b {
+    overflow-wrap: anywhere;
+  }
+  .role-shell--admin .payment-method-card .settings-toggle small {
+    display: block;
+    overflow-wrap: break-word;
   }
 }
 @media (max-width: 760px) {
