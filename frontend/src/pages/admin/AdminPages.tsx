@@ -1503,12 +1503,18 @@ export function Settings() {
           {tab === "payment" && <>
             <h2>Metode Pembayaran</h2>
             <p>Aktifkan metode pembayaran yang dapat dipilih pelanggan.</p>
-            {toggle("Tunai di kasir", "cash", "Pembayaran langsung saat mengambil pesanan.")}
-            {toggle("QRIS", "qris", "Pembayaran menggunakan QRIS.")}
-            {toggle("Transfer bank", "bankTransfer", "Transfer manual yang perlu diverifikasi admin.")}
-            {field("Nama Bank", "bankName")}
-            {field("Nama Pemilik Rekening", "bankAccountName")}
-            {field("Nomor Rekening", "bankAccountNumber")}
+            <div className="settings-section-intro"><span className="settings-section-kicker">PEMBAYARAN</span><h2>Metode Pembayaran</h2><p>Aktifkan metode yang ingin ditampilkan kepada siswa dan orang tua.</p></div>
+            <div className="payment-method-list">
+              <div className="payment-method-card">{toggle("Tunai di kasir", "cash", "Pembayaran langsung saat mengambil pesanan.")}</div>
+              <div className="payment-method-card">{toggle("QRIS", "qris", "Pembayaran menggunakan kode QR koperasi.")}</div>
+              <div className="payment-method-card">{toggle("Transfer bank", "bankTransfer", "Transfer manual yang perlu diverifikasi admin.")}</div>
+            </div>
+            <section className="settings-subsection">
+              <div className="settings-subsection-heading"><h3>Rekening koperasi</h3><p>Informasi ini digunakan pelanggan saat memilih transfer bank.</p></div>
+              <div className="settings-fields-grid">{field("Nama Bank", "bankName")}{field("Nama Pemilik Rekening", "bankAccountName")}{field("Nomor Rekening", "bankAccountNumber")}</div>
+            </section>
+            <section className="settings-subsection settings-qris-section">
+              <div className="settings-subsection-heading"><h3>Gambar QRIS</h3><p>QRIS ditampilkan pada detail pesanan setelah pesanan dikonfirmasi dan sebelum pembayaran lunas.</p></div>
             <div className="qris-upload">
               <span className="qris-upload__title">Gambar QRIS</span>
               <p>Unggah gambar QRIS resmi koperasi. Gambar ini hanya ditampilkan di halaman detail pesanan siswa/orang tua setelah pesanan dikonfirmasi dan sebelum lunas.</p>
@@ -1522,6 +1528,7 @@ export function Settings() {
                 </div>
               </div>
             </div>
+            </section>
           </>}
           {tab === "pickup" && <>
             <h2>Jam Operasional & Pengambilan</h2>
@@ -1550,19 +1557,22 @@ export function Settings() {
             <label>Instruksi pengambilan<textarea value={values.pickupMessage} onChange={(event) => update("pickupMessage", event.target.value)} /></label>
           </>}
           {tab === "delivery" && <>
-            <h2>Pengiriman GoSend</h2>
-            <p>Siswa dan orang tua dapat memilih GoSend saat koperasi buka. Ongkir dihitung otomatis: tarif dasar sampai jarak tertentu, lalu tambahan per km. Nilainya estimasi, bukan harga resmi GoSend.</p>
-            {toggle("Aktifkan GoSend", "deliveryEnabled", "Jika dimatikan, pelanggan hanya dapat memilih ambil di koperasi.")}
-            <label>Alamat asal pengiriman<textarea value={values.deliveryOrigin} onChange={(event) => update("deliveryOrigin", event.target.value)} placeholder={values.address || "Kosongkan untuk memakai alamat di Informasi Toko"} /></label>
-            <div className="form-row">
-              {field("Tarif dasar (Rp)", "deliveryBaseFee", "number")}
-              {field("Jarak tarif dasar (km)", "deliveryBaseKm", "number")}
-            </div>
-            <div className="form-row">
-              {field("Tambahan per km (Rp)", "deliveryPerKmFee", "number")}
-              {field("Jangkauan maksimal (km)", "deliveryMaxKm", "number")}
-            </div>
-            <p className="settings-help">Jarak dihitung dari garis lurus alamat koperasi ke alamat tujuan dikali 1,3 (faktor rute jalan). Pastikan alamat koperasi lengkap sampai kota agar dapat ditemukan di peta. Admin tetap memesan kurir GoSend secara manual dari aplikasi GoSend/Gojek.</p>
+            <div className="settings-section-intro"><span className="settings-section-kicker">PENGIRIMAN</span><h2>Pengiriman GoSend</h2><p>Atur ketersediaan GoSend dan estimasi ongkir untuk pesanan siswa dan orang tua.</p></div>
+            <div className="delivery-enable-card">{toggle("Aktifkan GoSend", "deliveryEnabled", "Jika dinonaktifkan, pelanggan hanya dapat memilih ambil di koperasi.")}</div>
+            <section className="settings-subsection">
+              <div className="settings-subsection-heading"><h3>Alamat penjemputan</h3><p>Lokasi koperasi sebagai titik awal perhitungan jarak.</p></div>
+              <label className="settings-address-field">Alamat asal pengiriman<textarea value={values.deliveryOrigin} onChange={(event) => update("deliveryOrigin", event.target.value)} placeholder={values.address || "Kosongkan untuk memakai alamat di Informasi Toko"} /></label>
+            </section>
+            <section className="settings-subsection">
+              <div className="settings-subsection-heading"><h3>Pengaturan tarif</h3><p>Masukkan nilai estimasi yang digunakan sistem untuk menghitung ongkir.</p></div>
+              <div className="settings-fields-grid settings-fields-grid--two">
+                {field("Tarif dasar (Rp)", "deliveryBaseFee", "number")}
+                {field("Jarak tarif dasar (km)", "deliveryBaseKm", "number")}
+                {field("Tambahan per km (Rp)", "deliveryPerKmFee", "number")}
+                {field("Jangkauan maksimal (km)", "deliveryMaxKm", "number")}
+              </div>
+            </section>
+            <p className="settings-help"><strong>Cara perhitungan.</strong> Jarak dihitung dari garis lurus alamat koperasi ke alamat tujuan dikali 1,3 sebagai perkiraan faktor rute jalan. Tarif ini hanya estimasi, bukan harga resmi GoSend. Admin tetap memesan kurir secara manual melalui aplikasi GoSend/Gojek.</p>
           </>}
           {tab === "order-policy" && <>
             <h2>Kebijakan Pesanan</h2>
