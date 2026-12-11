@@ -6343,3 +6343,251 @@ body {
     flex: 1 1 100%;
   }
 }
+
+
+/* Admin settings: clearer grouping, spacing and responsive form layout. */
+.role-shell--admin .settings-layout {
+  grid-template-columns: 220px minmax(0, 1fr) 180px;
+  align-items: stretch;
+}
+.role-shell--admin .settings-layout > form {
+  min-width: 0;
+  padding: 28px 30px;
+}
+.role-shell--admin .settings-layout > form > h2 {
+  margin: 0 0 8px;
+  color: #263b4b;
+  font-size: 19px;
+  line-height: 1.35;
+}
+.role-shell--admin .settings-layout > form > p:not(.settings-help):not(.auth-error) {
+  margin: 0 0 22px;
+  color: #7d8b96;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.role-shell--admin .settings-section-intro {
+  margin-bottom: 22px;
+}
+.role-shell--admin .settings-section-kicker {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: #e04a4e;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+.role-shell--admin .settings-section-intro h2 {
+  margin: 0 0 7px;
+  color: #263b4b;
+  font-size: 19px;
+  line-height: 1.35;
+}
+.role-shell--admin .settings-section-intro p,
+.role-shell--admin .settings-subsection-heading p {
+  margin: 0;
+  color: #7d8b96;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.role-shell--admin .payment-method-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 25px;
+}
+.role-shell--admin .payment-method-card,
+.role-shell--admin .delivery-enable-card {
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid #e6edf1;
+  border-radius: 10px;
+  background: #fff;
+}
+.role-shell--admin .payment-method-card .settings-toggle,
+.role-shell--admin .delivery-enable-card .settings-toggle {
+  min-height: 66px;
+  margin: 0;
+  padding: 0;
+  gap: 10px;
+  border: 0;
+}
+.role-shell--admin .payment-method-card .settings-toggle span,
+.role-shell--admin .delivery-enable-card .settings-toggle span {
+  gap: 5px;
+}
+.role-shell--admin .payment-method-card .settings-toggle b,
+.role-shell--admin .delivery-enable-card .settings-toggle b {
+  color: #344b5c;
+  font-size: 13px;
+}
+.role-shell--admin .payment-method-card .settings-toggle small,
+.role-shell--admin .delivery-enable-card .settings-toggle small {
+  color: #8795a0;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.role-shell--admin .settings-subsection {
+  margin-top: 23px;
+  padding-top: 21px;
+  border-top: 1px solid #edf1f4;
+}
+.role-shell--admin .settings-subsection-heading {
+  margin-bottom: 14px;
+}
+.role-shell--admin .settings-subsection-heading h3 {
+  margin: 0 0 5px;
+  color: #344b5c;
+  font-size: 14px;
+}
+.role-shell--admin .settings-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+}
+.role-shell--admin .settings-fields-grid > label {
+  min-width: 0;
+  margin-bottom: 13px;
+}
+.role-shell--admin .settings-fields-grid > label:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.role-shell--admin .settings-fields-grid--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.role-shell--admin .settings-address-field {
+  margin: 0;
+}
+.role-shell--admin .settings-address-field textarea {
+  min-height: 88px;
+  line-height: 1.55;
+}
+.role-shell--admin .settings-help {
+  margin: 20px 0 0;
+  padding: 13px 15px;
+  color: #687c8c;
+  background: #f5f8fa;
+  border: 1px solid #e8eef2;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.role-shell--admin .qris-upload {
+  margin-top: 0;
+  padding: 16px;
+  border: 1px solid #e8edf1;
+  border-radius: 10px;
+  background: #fbfcfd;
+}
+.role-shell--admin .qris-upload__body {
+  align-items: center;
+  gap: 20px;
+}
+.role-shell--admin .qris-upload__preview {
+  width: 176px;
+  min-width: 176px;
+  min-height: 176px;
+  padding: 10px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed #d7e0e6;
+  border-radius: 9px;
+  background: white;
+}
+.role-shell--admin .qris-upload__preview img {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+}
+.role-shell--admin .qris-upload__preview span {
+  color: #91a0aa;
+  font-size: 12px;
+  text-align: center;
+}
+.role-shell--admin .qris-upload__actions {
+  min-width: 0;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.role-shell--admin .qris-upload__actions small {
+  color: #84929d;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.role-shell--admin .settings-form-footer {
+  justify-content: flex-end;
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid #edf1f4;
+}
+.role-shell--admin .settings-form-footer .primary {
+  min-width: 175px;
+  float: none;
+}
+.role-shell--admin .settings-account-security .settings-password-link {
+  min-height: 38px;
+  padding: 0 17px;
+  text-decoration: none;
+}
+@media (max-width: 1100px) {
+  .role-shell--admin .settings-layout {
+    grid-template-columns: 185px minmax(0, 1fr);
+  }
+  .role-shell--admin .settings-layout > .logo-upload {
+    display: none;
+  }
+  .role-shell--admin .payment-method-list {
+    grid-template-columns: 1fr;
+  }
+  .role-shell--admin .payment-method-card .settings-toggle {
+    min-height: 54px;
+  }
+}
+@media (max-width: 760px) {
+  .role-shell--admin .settings-layout {
+    display: block;
+    min-height: 0;
+  }
+  .role-shell--admin .settings-layout > form {
+    padding: 20px 16px;
+  }
+  .role-shell--admin .settings-layout aside {
+    display: flex;
+    gap: 7px;
+    margin: 0;
+    padding: 12px;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid #edf1f3;
+  }
+  .role-shell--admin .settings-layout aside button {
+    width: auto;
+    min-width: max-content;
+    padding: 9px 12px;
+  }
+  .role-shell--admin .settings-fields-grid,
+  .role-shell--admin .settings-fields-grid--two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .role-shell--admin .settings-fields-grid > label:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+  .role-shell--admin .qris-upload__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .role-shell--admin .qris-upload__preview {
+    width: min(100%, 220px);
+    min-width: 0;
+    min-height: 180px;
+    justify-self: center;
+  }
+  .role-shell--admin .settings-form-footer {
+    align-items: stretch;
+  }
+  .role-shell--admin .settings-form-footer .primary {
+    width: 100%;
+  }
+}
