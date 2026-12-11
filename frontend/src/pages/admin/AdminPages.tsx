@@ -1501,8 +1501,6 @@ export function Settings() {
             </section>
           </>}
           {tab === "payment" && <>
-            <h2>Metode Pembayaran</h2>
-            <p>Aktifkan metode pembayaran yang dapat dipilih pelanggan.</p>
             <div className="settings-section-intro"><span className="settings-section-kicker">PEMBAYARAN</span><h2>Metode Pembayaran</h2><p>Aktifkan metode yang ingin ditampilkan kepada siswa dan orang tua.</p></div>
             <div className="payment-method-list">
               <div className="payment-method-card">{toggle("Tunai di kasir", "cash", "Pembayaran langsung saat mengambil pesanan.")}</div>
@@ -1516,8 +1514,6 @@ export function Settings() {
             <section className="settings-subsection settings-qris-section">
               <div className="settings-subsection-heading"><h3>Gambar QRIS</h3><p>QRIS ditampilkan pada detail pesanan setelah pesanan dikonfirmasi dan sebelum pembayaran lunas.</p></div>
             <div className="qris-upload">
-              <span className="qris-upload__title">Gambar QRIS</span>
-              <p>Unggah gambar QRIS resmi koperasi. Gambar ini hanya ditampilkan di halaman detail pesanan siswa/orang tua setelah pesanan dikonfirmasi dan sebelum lunas.</p>
               <div className="qris-upload__body">
                 <div className="qris-upload__preview">{qrisImage ? <img src={qrisImage} alt="Pratinjau QRIS" /> : <span>Belum ada gambar QRIS</span>}</div>
                 <div className="qris-upload__actions">
