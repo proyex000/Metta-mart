@@ -143,7 +143,7 @@ export function RoleLayout({ role }: { role: Role }) {
       </aside>
       {menuOpen && <button className="menu-scrim" onClick={() => setMenuOpen(false)} aria-label="Tutup menu" />}
       <main className="role-content">
-        {location.pathname === `/${role}` && (
+        {location.pathname.replace(/\/+$/, "") === `/${role}` && (
           <div className="notification-toolbar">
           <div className="notification-bell-wrap">
             <button
