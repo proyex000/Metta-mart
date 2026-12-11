@@ -150,7 +150,7 @@ export function RoleLayout({ role }: { role: Role }) {
               aria-label={unreadCount ? `Notifikasi, ${unreadCount} belum dibaca` : "Notifikasi"}
               aria-expanded={notificationsOpen}
               aria-haspopup="true"
-              onClick={() => setNotificationsOpen((open) => !open)}
+              onClick={() => { const nextOpen = !notificationsOpen; setNotificationsOpen(nextOpen); if (nextOpen) fetchNotifications().then(setNotifications).catch(() => setNotificationError("Notifikasi gagal dimuat.")); }}
             >
               <Icon name="bell" size={21} />
               {unreadCount > 0 && <span className="notification-bell-count">{unreadCount > 99 ? "99+" : unreadCount}</span>}
