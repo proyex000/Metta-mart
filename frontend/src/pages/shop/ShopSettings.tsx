@@ -168,7 +168,7 @@ export function ShopSettings({ role }: { role: ShopRole }) {
           </div>
           <div className="shop-settings-security-row">
             <div><strong>Kata sandi</strong><span>Perbarui password akun Anda melalui halaman khusus.</span></div>
-            <Link className="shop-settings-password-link" to={`/${role}/change-password`}>Ubah Password <Icon name="chevron-right" size={16} /></Link>
+            <Link className="shop-settings-password-link" to={`/${role}/change-password`}>Ubah Password <span aria-hidden="true">›</span></Link>
           </div>
           <div className="shop-settings-security-row">
             <div><strong>Status sesi</strong><span>Akun sedang digunakan pada sesi ini.</span></div>
