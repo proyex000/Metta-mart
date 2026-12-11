@@ -64,7 +64,7 @@ function SoundEffects() {
     const onClick = (event: MouseEvent) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
-      const button = target.closest("button, input[type='button'], input[type='submit'], input[type='reset'], a[data-sound-click]");
+      const button = target.closest("button, input[type='button'], input[type='submit'], input[type='reset'], a[href], [role='button'], summary");
       if (!button || button.hasAttribute("disabled") || button.getAttribute("aria-disabled") === "true" || button.hasAttribute("data-sound-off")) return;
       const context = getAudioContext();
       if (context) playTone(660, context.currentTime, 0.055, 0.11);
