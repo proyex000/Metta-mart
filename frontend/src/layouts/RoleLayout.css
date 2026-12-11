@@ -536,3 +536,174 @@
   align-items: stretch;
   gap: 8px;
 }
+
+
+/* Dashboard notification bell and compact dropdown. */
+.role-shell .notification-toolbar {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  justify-content: flex-end;
+  min-height: 44px;
+  margin: 0 0 8px;
+}
+.role-shell .notification-bell-wrap {
+  position: relative;
+}
+.role-shell .notification-bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  color: #43586a;
+  background: #fff;
+  border: 1px solid #e4eaf0;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.role-shell .notification-bell:hover,
+.role-shell .notification-bell.is-open {
+  color: var(--red);
+  background: #fff7f5;
+  border-color: #f0d4ce;
+}
+.role-shell .notification-bell:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+.role-shell .notification-bell-count {
+  position: absolute;
+  top: -6px;
+  right: -7px;
+  display: grid;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  place-items: center;
+  color: #fff;
+  background: #d94343;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+.role-shell .notification-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(520px, calc(100dvh - 110px));
+  overflow: auto;
+  color: #31485b;
+  background: #fff;
+  border: 1px solid #e5ebef;
+  border-radius: 14px;
+  box-shadow: 0 14px 40px rgba(28, 48, 64, .16);
+}
+.role-shell .notification-popover__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 16px;
+  border-bottom: 1px solid #edf0f2;
+}
+.role-shell .notification-popover__heading b {
+  font-size: 14px;
+}
+.role-shell .notification-popover__heading span {
+  color: #82909b;
+  font-size: 11px;
+}
+.role-shell .notification-popover__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 15px;
+  text-align: left;
+  color: inherit;
+  background: #fff;
+  border: 0;
+  border-bottom: 1px solid #f0f2f4;
+  cursor: pointer;
+}
+.role-shell .notification-popover__item:hover {
+  background: #fff9f7;
+}
+.role-shell .notification-popover__dot {
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  margin-top: 6px;
+  background: #d94a4a;
+  border-radius: 50%;
+}
+.role-shell .notification-popover__item.is-read .notification-popover__dot {
+  background: #d7dfe5;
+}
+.role-shell .notification-popover__copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.role-shell .notification-popover__copy b {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.role-shell .notification-popover__copy small {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #687d8e;
+  font-size: 11px;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.role-shell .notification-popover__copy time {
+  color: #94a1ab;
+  font-size: 10px;
+}
+.role-shell .notification-popover__item.is-read .notification-popover__copy {
+  opacity: .68;
+}
+.role-shell .notification-popover__all {
+  width: 100%;
+  padding: 12px 14px;
+  color: var(--red);
+  background: #fff;
+  border: 0;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.role-shell .notification-popover__all:hover {
+  background: #fff7f5;
+}
+.role-shell .notification-popover__empty,
+.role-shell .notification-popover__error {
+  margin: 0;
+  padding: 18px 16px;
+  color: #71808c;
+  font-size: 12px;
+}
+.role-shell .notification-popover__error {
+  color: #b43c3c;
+}
+@media (max-width: 767px) {
+  .role-shell .notification-toolbar {
+    min-height: 38px;
+    margin-bottom: 6px;
+  }
+  .role-shell .notification-bell {
+    width: 38px;
+    height: 38px;
+  }
+  .role-shell .notification-popover {
+    right: -2px;
+  }
+}
