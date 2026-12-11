@@ -6243,7 +6243,6 @@ body {
   .role-content .notification-compose > .primary,
   .role-content .password-change > .primary,
   .role-content .payment-section > .primary.wide,
-  .role-content .admin-users-form > button,
   .role-content .delivery-form > .secondary,
   .role-content .shop-settings-save-button {
     justify-self: end;
@@ -6251,8 +6250,10 @@ body {
     width: fit-content;
     min-width: 180px;
   }
+  /* Mengisi kolom kanan, sejajar dengan input "Password awal". */
   .role-content .admin-users-form > button {
     grid-column: -2 / -1;
+    justify-self: stretch;
     align-self: end;
   }
   .role-shell--admin .settings-layout > form .settings-form-footer {
