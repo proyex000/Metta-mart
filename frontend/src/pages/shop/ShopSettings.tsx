@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Icon, LoadingState, PageTitle } from "../../components/ui";
-import { ChangePasswordForm } from "../../components/ChangePasswordForm";
 import { useAuth } from "../../hooks/useAuth";
 import { getNotificationPreferences, saveNotificationPreferences } from "../../services/auth";
 import type { AccountNotificationPreferences } from "../../services/api";
@@ -168,9 +167,9 @@ export function ShopSettings({ role }: { role: ShopRole }) {
             </div>
           </div>
           <div className="shop-settings-security-row">
-            <div><strong>Kata sandi</strong><span>Ganti password sendiri. Admin tidak dapat melihat atau mengubah password Anda.</span></div>
+            <div><strong>Kata sandi</strong><span>Perbarui password akun Anda melalui halaman khusus.</span></div>
+            <Link className="shop-settings-password-link" to={`/${role}/change-password`}>Ubah Password <Icon name="chevron-right" size={16} /></Link>
           </div>
-          <ChangePasswordForm />
           <div className="shop-settings-security-row">
             <div><strong>Status sesi</strong><span>Akun sedang digunakan pada sesi ini.</span></div>
             <span className="shop-settings-active">Aktif</span>
