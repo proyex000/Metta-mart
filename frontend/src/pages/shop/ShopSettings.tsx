@@ -113,12 +113,6 @@ export function ShopSettings({ role }: { role: ShopRole }) {
               <span>{isParent ? "Email akun" : "Email kontak (opsional)"}</span>
               <input required={isParent} type="email" value={profileEmail} onChange={(event) => setProfileEmail(event.target.value)} />
             </label>
-            {isParent && (
-              <div className="shop-settings-field">
-                <span>Jenis akun</span>
-                <strong>Orang Tua</strong>
-              </div>
-            )}
             <button className="shop-settings-save-button" type="submit">Simpan profil</button>
             {profileError && <p className="auth-error" role="alert">{profileError}</p>}
             {profileSaved && <p className="shop-settings-save-state" role="status">Profil berhasil diperbarui di server.</p>}
