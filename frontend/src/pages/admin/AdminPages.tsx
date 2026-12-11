@@ -1475,7 +1475,7 @@ export function Settings() {
         </aside>
         <form onSubmit={submit}>
           {tab === "store" && <>
-            <h2>Informasi Toko</h2>
+            <div className="settings-section-intro"><span className="settings-section-kicker">INFORMASI TOKO</span><h2>Informasi Toko</h2><p>Kelola identitas dan informasi kontak koperasi yang ditampilkan kepada pelanggan.</p></div>
             {field("Nama Toko", "storeName")}
             <label>Deskripsi<textarea value={values.description} onChange={(event) => update("description", event.target.value)} /></label>
             {field("Alamat", "address")}
@@ -1483,9 +1483,10 @@ export function Settings() {
             {field("No. Telepon", "phone", "tel")}
           </>}
           {tab === "account" && <>
+            <div className="settings-section-intro"><span className="settings-section-kicker">AKUN ADMIN</span><h2>Akun Admin</h2><p>Kelola informasi profil dan keamanan akun admin koperasi.</p></div>
             <section className="settings-account-section settings-account-profile">
-              <h2>Akun Admin</h2>
-              <p>Ubah informasi profil admin.</p>
+              <h3>Profil Admin</h3>
+              <p>Perbarui nama dan email yang digunakan pada akun admin.</p>
               {field("Nama Admin", "adminName")}
               {field("Email Admin", "adminEmail", "email")}
               <div className="settings-form-footer">
@@ -1529,8 +1530,7 @@ export function Settings() {
             </section>
           </>}
           {tab === "pickup" && <>
-            <h2>Jam Operasional & Pengambilan</h2>
-            <p>Pemesanan ambil di koperasi dapat dilakukan kapan saja. Jam ini mengatur kapan pesanan boleh diambil/diantar, dan pesanan GoSend hanya dapat dibuat pada jam ini.</p>
+            <div className="settings-section-intro"><span className="settings-section-kicker">PENGAMBILAN</span><h2>Jam Operasional & Pengambilan</h2><p>Pemesanan ambil di koperasi dapat dilakukan kapan saja. Jam ini mengatur kapan pesanan boleh diambil/diantar, dan pesanan GoSend hanya dapat dibuat pada jam ini.</p></div>
             <div className="settings-day-picker">
               <span>Hari Operasional</span>
               {[
@@ -1573,14 +1573,13 @@ export function Settings() {
             <p className="settings-help"><strong>Cara perhitungan.</strong> Jarak dihitung dari garis lurus alamat koperasi ke alamat tujuan dikali 1,3 sebagai perkiraan faktor rute jalan. Tarif ini hanya estimasi, bukan harga resmi GoSend. Admin tetap memesan kurir secara manual melalui aplikasi GoSend/Gojek.</p>
           </>}
           {tab === "order-policy" && <>
-            <h2>Kebijakan Pesanan</h2>
-            <p>Atur jumlah pesanan aktif dan kapan pesanan yang belum dibayar akan dibatalkan otomatis. Waktu dihitung sejak pesanan dibuat. Nilai 0 berarti tanpa batas atau nonaktif.</p>
+            <div className="settings-section-intro"><span className="settings-section-kicker">KEBIJAKAN PESANAN</span><h2>Kebijakan Pesanan</h2><p>Atur batas pesanan aktif dan pembatalan otomatis untuk pesanan yang belum dibayar.</p></div>
             {field("Maksimal pesanan aktif per akun (0 = tanpa batas)", "maxActiveOrders", "number")}
             {field("Pembatalan otomatis setelah (jam, 0 = nonaktif)", "autoCancelHours", "number")}
             <p className="settings-help">Batas keamanan tambahan tetap berlaku: maksimal 20 pesanan baru per akun dalam satu jam. Pesanan yang sudah lunas atau sedang menunggu verifikasi pembayaran tidak pernah dibatalkan otomatis. Jika dibatalkan, stok dikembalikan dan pelanggan menerima notifikasi.</p>
           </>}
           {tab === "notifications" && <>
-            <h2>Notifikasi Sistem</h2>
+            <div className="settings-section-intro"><span className="settings-section-kicker">NOTIFIKASI</span><h2>Notifikasi Sistem</h2><p>Atur jenis pemberitahuan yang diterima admin dan pengumuman untuk pelanggan.</p></div>
             {toggle("Pesanan baru", "orderAlerts", "Beri tahu admin saat ada pesanan masuk.")}
             {toggle("Stok menipis", "lowStockAlerts", "Peringatan saat stok produk rendah.")}
             {toggle("Promo dan pengumuman", "promoAlerts", "Izinkan pengumuman promo ke pelanggan.")}
