@@ -40,14 +40,16 @@ export function RoleLayout({ role }: { role: Role }) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [notificationError, setNotificationError] = useState("");
+  const isPasswordPage = role !== "admin" && location.pathname.replace(/\/+$/, "") === `/${role}/change-password`;
 
   useEffect(() => {
+    if (isPasswordPage) return;
     let active = true;
     fetchNotifications()
       .then((rows) => { if (active) setNotifications(rows); })
       .catch(() => { if (active) setNotificationError("Notifikasi gagal dimuat."); });
     return () => { active = false; };
-  }, [role]);
+  }, [role, isPasswordPage]);
 
   // Keep the bell badge synchronized with reads performed on the full notification page.
   useEffect(() => {
@@ -93,6 +95,10 @@ export function RoleLayout({ role }: { role: Role }) {
       navigate("/login", { replace: true, state: { message: "Anda berhasil keluar." } });
     }
   };
+
+  if (isPasswordPage) {
+    return <div className="shop-password-standalone"><Outlet /></div>;
+  }
 
   return (
     <div className={`role-shell role-shell--${role}`}>
