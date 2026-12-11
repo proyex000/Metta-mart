@@ -707,3 +707,28 @@
     right: -2px;
   }
 }
+
+
+/* Keep the parent/student dashboard bell on the same top row as the page title.
+   It is positioned over the header area instead of taking a separate layout row. */
+.role-shell--parent .role-content,
+.role-shell--student .role-content {
+  position: relative;
+}
+
+.role-shell--parent .notification-toolbar,
+.role-shell--student .notification-toolbar {
+  position: absolute;
+  top: 34px;
+  right: 46px;
+  min-height: 0;
+  margin: 0;
+}
+
+@media (max-width: 767px) {
+  .role-shell--parent .notification-toolbar,
+  .role-shell--student .notification-toolbar {
+    top: 22px;
+    right: 18px;
+  }
+}
