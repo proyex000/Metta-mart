@@ -801,6 +801,39 @@ td b {
   float: right;
   min-width: 165px;
 }
+
+/* Admin account tab: keep profile saving separate from password security. */
+.role-shell--admin .settings-layout > form .primary {
+  float: none;
+}
+.role-shell--admin .settings-account-section {
+  min-width: 0;
+}
+.role-shell--admin .settings-account-profile {
+  padding-bottom: 22px;
+  border-bottom: 1px solid #e8edf0;
+}
+.role-shell--admin .settings-account-security {
+  padding-top: 22px;
+}
+.role-shell--admin .settings-account-section > h2,
+.role-shell--admin .settings-account-section > h3 {
+  margin: 0 0 8px;
+  color: #263b4b;
+}
+.role-shell--admin .settings-account-section > p {
+  margin: 0 0 16px;
+  color: #7d8b96;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.role-shell--admin .settings-account-profile .settings-form-footer {
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+.role-shell--admin .settings-account-profile .settings-form-footer .primary {
+  min-width: 180px;
+}
 .logo-upload {
   padding: 20px;
   border-left: 1px solid var(--line);
