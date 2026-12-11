@@ -2,7 +2,6 @@ import { ChangeEvent, FormEvent, ReactNode, useEffect, useMemo, useState } from 
 import { Link } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
 import { LoadingState } from "../../components/ui";
-import { ChangePasswordForm } from "../../components/ChangePasswordForm";
 import { ALL_CATEGORIES, categories, categoryLabel, isCategoryId, type CategoryId } from "../../data/categories";
 import { productService, refreshProducts, stockLabel, useProductLoadState, useProducts } from "../../services/products";
 import type { Product } from "../../types";
