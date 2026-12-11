@@ -4,9 +4,7 @@ import { ChangePasswordForm } from "../../components/ChangePasswordForm";
 import type { Role } from "../../types";
 import "./ShopChangePassword.css";
 
-type ShopRole = Exclude<Role, "admin">;
-
-export function ShopChangePassword({ role }: { role: ShopRole }) {
+export function ShopChangePassword({ role }: { role: Role }) {
   return (
     <main className="shop-password-page">
       <section className="shop-password-card">
