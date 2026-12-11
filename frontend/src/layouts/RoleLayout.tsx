@@ -40,7 +40,7 @@ export function RoleLayout({ role }: { role: Role }) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [notificationError, setNotificationError] = useState("");
-  const isPasswordPage = role !== "admin" && location.pathname.replace(/\/+$/, "") === `/${role}/change-password`;
+  const isPasswordPage = location.pathname.replace(/\/+$/, "") === `/${role}/change-password`;
 
   useEffect(() => {
     if (isPasswordPage) return;
