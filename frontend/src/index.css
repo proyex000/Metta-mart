@@ -6395,8 +6395,17 @@ body {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 25px;
+  min-width: 0;
 }
-.role-shell--admin .payment-method-card,
+.role-shell--admin .payment-method-card {
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid #e6edf1;
+  border-radius: 10px;
+  background: #fff;
+}
 .role-shell--admin .delivery-enable-card {
   min-width: 0;
   padding: 13px 14px;
@@ -6406,7 +6415,12 @@ body {
 }
 .role-shell--admin .payment-method-card .settings-toggle,
 .role-shell--admin .delivery-enable-card .settings-toggle {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
   min-height: 66px;
+  align-items: center;
+  justify-content: space-between;
   margin: 0;
   padding: 0;
   gap: 10px;
@@ -6563,10 +6577,19 @@ body {
 }
 @media (max-width: 760px) {
   .role-shell--admin .payment-method-list {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .role-shell--admin .payment-method-card {
+    flex: 0 0 min(78vw, 250px);
   }
   .role-shell--admin .payment-method-card .settings-toggle {
-    min-height: 54px;
+    min-height: 58px;
     align-items: center;
   }
   .role-shell--admin .settings-layout {
