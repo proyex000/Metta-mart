@@ -6209,9 +6209,9 @@ body {
   .loading-state__spinner { animation: none; }
 }
 
-/* ---------- Aturan lebar tombol ----------
-   Halaman (layar >= 768px): tombol selebar teksnya, rata kiri.
-   Dialog dan layar HP: tombol aksi memenuhi lebar.
+/* ---------- Aturan tata letak tombol ----------
+   Layar >= 768px: tombol aksi selebar teks (minimal 180px) di kanan.
+   Kotak sempit (login, dialog, ringkasan transaksi) dan HP: selebar penuh.
 */
 .role-shell--admin .admin-order-detail .form-row {
   display: flex;
@@ -6235,40 +6235,65 @@ body {
 .role-content .admin-users-actions {
   flex-wrap: nowrap;
 }
+.role-content .shop-settings-save-button {
+  min-height: 40px;
+  background: linear-gradient(100deg, var(--red), var(--orange));
+}
 @media (min-width: 768px) {
   .role-content .notification-compose > .primary,
   .role-content .password-change > .primary,
   .role-content .payment-section > .primary.wide,
-  .role-content .order-submit,
-  .role-content .admin-users-form > button {
-    justify-self: start;
-    align-self: flex-start;
+  .role-content .admin-users-form > button,
+  .role-content .delivery-form > .secondary,
+  .role-content .shop-settings-save-button {
+    justify-self: end;
+    align-self: flex-end;
     width: fit-content;
     min-width: 180px;
   }
   .role-content .admin-users-form > button {
-    grid-column: 1 / -1;
+    grid-column: -2 / -1;
+    align-self: end;
+  }
+  .role-shell--admin .settings-layout > form .settings-form-footer {
+    justify-content: flex-end;
+  }
+  .role-shell--admin .settings-layout > form .settings-form-footer .primary {
+    order: 1;
+    min-width: 180px;
   }
   .role-content .order-detail__actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
   }
   .role-content .order-detail__actions > .wide {
     width: fit-content;
     min-width: 180px;
   }
-  .role-shell--admin .toolbar > .primary {
+  .role-content .order-detail__actions > .danger {
+    order: -1;
+    margin-right: auto;
+  }
+  .role-shell--admin .orders-toolbar__export {
+    margin-left: auto;
+  }
+  .role-shell--admin .toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  }
+  .role-shell--admin .toolbar > .search {
     grid-column: 1 / -1;
-    justify-self: start;
-    min-width: 180px;
   }
   .role-shell--admin .toolbar select:nth-of-type(2) {
     display: block;
   }
+  .role-shell--admin .toolbar > .primary {
+    min-width: 180px;
+  }
 }
 @media (min-width: 1101px) {
   .role-shell--admin .toolbar {
-    grid-template-columns: minmax(0, 1fr) 160px 150px;
+    grid-template-columns: minmax(0, 1fr) 160px 150px auto;
   }
   .role-shell--admin .toolbar > .search {
     grid-column: auto;

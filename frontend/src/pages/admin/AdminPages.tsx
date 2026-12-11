@@ -1497,8 +1497,6 @@ export function Settings() {
             <p>Ubah informasi profil admin dan kelola password akun sendiri.</p>
             {field("Nama Admin", "adminName")}
             {field("Email Admin", "adminEmail", "email")}
-            <h3>Keamanan akun</h3>
-            <ChangePasswordForm />
           </>}
           {tab === "payment" && <>
             <h2>Metode Pembayaran</h2>
@@ -1583,6 +1581,10 @@ export function Settings() {
             {profileSaveError && <span className="logo-upload__error" role="alert">{profileSaveError}</span>}
             {saved && <span role="status">Perubahan tersimpan di server.</span>}
           </div>
+          {tab === "account" && <>
+            <h3>Keamanan akun</h3>
+            <ChangePasswordForm />
+          </>}
         </form>
         <div className="logo-upload">
           <span className="logo-upload__title">Logo Toko</span>
