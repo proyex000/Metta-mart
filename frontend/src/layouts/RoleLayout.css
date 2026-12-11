@@ -732,3 +732,59 @@
     right: 18px;
   }
 }
+
+
+/* Notification dropdown: prevent flex/grid ancestors from collapsing its width.
+   Keep readable text wrapping and a bounded scroll area on small screens. */
+.role-shell .notification-bell-wrap {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 42px;
+}
+
+.role-shell .notification-popover {
+  box-sizing: border-box;
+  display: block;
+  width: min(360px, calc(100vw - 24px));
+  min-width: min(280px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: min(440px, calc(100dvh - 96px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+
+.role-shell .notification-popover__heading,
+.role-shell .notification-popover__item,
+.role-shell .notification-popover__all {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+}
+
+.role-shell .notification-popover__item {
+  white-space: normal;
+}
+
+.role-shell .notification-popover__copy {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+}
+
+.role-shell .notification-popover__copy b,
+.role-shell .notification-popover__copy small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .role-shell .notification-popover {
+    right: 0;
+    width: min(340px, calc(100vw - 24px));
+    min-width: min(280px, calc(100vw - 24px));
+    max-height: min(400px, calc(100dvh - 88px));
+  }
+}
