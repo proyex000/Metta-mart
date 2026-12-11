@@ -41,8 +41,18 @@ function SoundEffects() {
     const getAudioContext = () => {
       if (typeof window === "undefined" || !("AudioContext" in window)) return null;
       audioContext ??= new AudioContext();
-      if (audioContext.state === "suspended") void audioContext.resume();
       return audioContext;
+    };
+
+    const resumeAudio = async (context: AudioContext) => {
+      if (context.state === "suspended") {
+        try {
+          await context.resume();
+        } catch {
+          return false;
+        }
+      }
+      return context.state === "running";
     };
 
     const playTone = (frequency: number, startAt: number, duration: number, volume: number) => {
@@ -67,16 +77,23 @@ function SoundEffects() {
       const button = target.closest("button, input[type='button'], input[type='submit'], input[type='reset'], a[href], [role='button'], summary");
       if (!button || button.hasAttribute("disabled") || button.getAttribute("aria-disabled") === "true" || button.hasAttribute("data-sound-off")) return;
       const context = getAudioContext();
-      if (context) playTone(660, context.currentTime, 0.055, 0.11);
+      if (context) {
+        void resumeAudio(context).then((ready) => {
+          if (ready) playTone(660, context.currentTime, 0.055, 0.11);
+        });
+      }
     };
 
     const onSuccess = () => {
       const context = getAudioContext();
       if (!context) return;
-      const start = context.currentTime + 0.015;
-      playTone(523.25, start, 0.15, 0.18);
-      playTone(659.25, start + 0.12, 0.15, 0.18);
-      playTone(783.99, start + 0.24, 0.22, 0.18);
+      void resumeAudio(context).then((ready) => {
+        if (!ready) return;
+        const start = context.currentTime + 0.015;
+        playTone(523.25, start, 0.15, 0.18);
+        playTone(659.25, start + 0.12, 0.15, 0.18);
+        playTone(783.99, start + 0.24, 0.22, 0.18);
+      });
     };
 
     document.addEventListener("click", onClick, true);
