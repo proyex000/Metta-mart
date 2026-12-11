@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { Brand, Icon, type IconName } from "../components/ui";
 import { useAuth } from "../hooks/useAuth";
 import type { Role } from "../types";
@@ -33,6 +33,7 @@ const navigation: Record<Role, { to: string; label: string; icon: IconName }[]> 
 export function RoleLayout({ role }: { role: Role }) {
   const { session, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -142,7 +143,8 @@ export function RoleLayout({ role }: { role: Role }) {
       </aside>
       {menuOpen && <button className="menu-scrim" onClick={() => setMenuOpen(false)} aria-label="Tutup menu" />}
       <main className="role-content">
-        <div className="notification-toolbar">
+        {location.pathname === `/${role}` && (
+          <div className="notification-toolbar">
           <div className="notification-bell-wrap">
             <button
               type="button"
@@ -188,7 +190,8 @@ export function RoleLayout({ role }: { role: Role }) {
               </section>
             )}
           </div>
-        </div>
+          </div>
+        )}
         <Outlet />
       </main>
       <nav className="role-bottom-nav">
