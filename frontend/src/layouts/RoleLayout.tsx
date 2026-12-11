@@ -12,6 +12,7 @@ const navigation: Record<Role, { to: string; label: string; icon: IconName }[]> 
     { to: "/admin/stock", label: "Kelola Stok", icon: "box" },
     { to: "/admin/pos", label: "POS Koperasi", icon: "bag" },
     { to: "/admin/orders", label: "Pesanan", icon: "bag" },
+    { to: "/admin/notifications", label: "Notifikasi", icon: "bell" },
     { to: "/admin/reports", label: "Laporan", icon: "chart" },
     { to: "/admin/settings", label: "Pengaturan", icon: "settings" },
     { to: "/admin/users", label: "Pengguna", icon: "users" },
@@ -118,6 +119,7 @@ export function RoleLayout({ role }: { role: Role }) {
             >
               <Icon name={item.icon} />
               <span>{item.label}</span>
+              {role === "admin" && item.label === "Notifikasi" && unreadCount > 0 && <em>{unreadCount > 99 ? "99+" : unreadCount}</em>}
             </NavLink>
           ))}
         </nav>
@@ -143,7 +145,7 @@ export function RoleLayout({ role }: { role: Role }) {
       </aside>
       {menuOpen && <button className="menu-scrim" onClick={() => setMenuOpen(false)} aria-label="Tutup menu" />}
       <main className="role-content">
-        {location.pathname.replace(/\/+$/, "") === `/${role}` && (
+        {role !== "admin" && location.pathname.replace(/\/+$/, "") === `/${role}` && (
           <div className="notification-toolbar">
           <div className="notification-bell-wrap">
             <button
