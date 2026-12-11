@@ -252,16 +252,6 @@ export function Dashboard() {
             </div>
           </article>
         </section>
-        <section className="panel table-panel">
-          <div className="panel__title"><h2>Perhatian Stok</h2><small>Produk dengan stok kurang dari 10 unit</small></div>
-          {summary.low_stock.length ? (
-            <div className="top-products-list">
-              {summary.low_stock.map((product) => (
-                <div key={product.id}><span><b>{product.name}</b><small>Perlu diperiksa atau ditambah</small></span><strong>{product.stock} unit</strong></div>
-              ))}
-            </div>
-          ) : <p className="table-foot">Tidak ada produk dengan stok menipis.</p>}
-        </section>
       </>}
     </>
   );
