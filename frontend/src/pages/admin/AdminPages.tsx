@@ -1495,8 +1495,10 @@ export function Settings() {
               </div>
             </section>
             <section className="settings-account-section settings-account-security">
-              <h3>Keamanan akun</h3>
-              <p>Perbarui password akun admin untuk menjaga keamanan akun.</p>
+              <div className="settings-account-security__copy">
+                <h3>Keamanan akun</h3>
+                <p>Perbarui password akun admin untuk menjaga keamanan akun.</p>
+              </div>
               <Link className="primary settings-password-link" to="/admin/change-password">Ubah Password</Link>
             </section>
           </>}
