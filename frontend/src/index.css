@@ -4019,7 +4019,6 @@ td b {
 }
 .pos-product-list {
   min-height: 0;
-  max-height: 360px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
