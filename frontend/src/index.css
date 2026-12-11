@@ -6540,7 +6540,23 @@ body {
   min-width: 175px;
   float: none;
 }
+.role-shell--admin .settings-account-security {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.role-shell--admin .settings-account-security__copy {
+  min-width: 0;
+}
+.role-shell--admin .settings-account-security__copy h3 {
+  margin: 0 0 6px;
+}
+.role-shell--admin .settings-account-security__copy p {
+  margin: 0;
+}
 .role-shell--admin .settings-account-security .settings-password-link {
+  flex: 0 0 auto;
   min-height: 38px;
   padding: 0 17px;
   text-decoration: none;
@@ -6576,6 +6592,11 @@ body {
   }
 }
 @media (max-width: 760px) {
+  .role-shell--admin .settings-account-security {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
   .role-shell--admin .payment-method-list {
     display: flex;
     flex-wrap: nowrap;
