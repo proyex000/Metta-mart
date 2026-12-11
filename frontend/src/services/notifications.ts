@@ -14,8 +14,12 @@ export function fetchNotifications() {
   return apiRequest<AppNotification[]>("/notifications/");
 }
 
-export function markNotificationRead(id: number) {
-  return apiRequest<{ id: number; is_read: boolean }>(`/notifications/${id}/read/`, { method: "POST", body: JSON.stringify({}) });
+export async function markNotificationRead(id: number) {
+  const result = await apiRequest<{ id: number; is_read: boolean }>(`/notifications/${id}/read/`, { method: "POST", body: JSON.stringify({}) });
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("mettamart:notification-read", { detail: { id } }));
+  }
+  return result;
 }
 
 export function broadcastNotification(input: { title: string; message: string; kind?: string }) {
