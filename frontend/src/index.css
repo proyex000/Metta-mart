@@ -6562,6 +6562,13 @@ body {
   }
 }
 @media (max-width: 760px) {
+  .role-shell--admin .payment-method-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .role-shell--admin .payment-method-card .settings-toggle {
+    min-height: 54px;
+    align-items: center;
+  }
   .role-shell--admin .settings-layout {
     display: block;
     min-height: 0;
